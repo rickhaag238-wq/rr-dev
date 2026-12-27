@@ -131,8 +131,8 @@
 
       main{padding:14px 0 10px}
       section.page{display:none}
-      section.page.on{display:block;animation:pageIn .38s ease both}
-      @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      section.page.on{display:block;animation:pageIn .38s ease}
+      @keyframes pageIn{from{transform:translateY(10px)}to{transform:none}}
 
       .sec-title{font-family:"Sora",sans-serif;font-size:1.35rem;font-weight:800;margin:26px 0 4px}
       .sec-sub{color:var(--muted);margin:0 0 16px;line-height:1.55}
@@ -202,9 +202,9 @@
         position:relative;width:100%;max-width:600px;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
         background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
         border-radius:24px 24px 0 0;padding:22px 20px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        animation:sheetIn .28s cubic-bezier(.22,1,.36,1) both;
+        animation:sheetIn .28s cubic-bezier(.22,1,.36,1);
       }
-      @keyframes sheetIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+      @keyframes sheetIn{from{transform:translateY(22px)}to{transform:none}}
       @media(min-width:640px){
         .modal-backdrop{align-items:center;padding:22px}
         .modal-sheet{border-radius:24px;padding:26px}
@@ -329,9 +329,13 @@
       .navbtn.active{color:#fff;background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.42)}
       .navbtn.wa{color:#7bf0b2}
 
-      .reveal{opacity:1}
-      .reveal.in{animation:revealIn .5s ease both}
-      @keyframes revealIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+      /* Conteúdo SEMPRE visível por padrão: a animação de entrada é só um
+         deslize decorativo, sem mexer na opacidade. Se a animação travar ou
+         o observador de rolagem não disparar, o card aparece completo do
+         mesmo jeito — nada na página depende de JS pra ficar visível. */
+      .reveal{opacity:1;transform:none}
+      .reveal.in{animation:revealIn .45s ease}
+      @keyframes revealIn{from{transform:translateY(12px)}to{transform:none}}
 
       /* ---------- Ajustes responsivos: celular, iPhone, tablet e computador ---------- */
       /* Celulares bem estreitos (iPhone SE, Galaxy pequenos) */
