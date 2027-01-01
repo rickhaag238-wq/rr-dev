@@ -138,6 +138,8 @@
       main{padding:14px 0 10px}
       section.page{display:none}
       section.page.on{display:block}
+      section.page.enter{animation:pageIn .22s ease}
+      @keyframes pageIn{from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 
       .sec-title{font-family:"Sora",sans-serif;font-size:1.35rem;font-weight:800;margin:26px 0 4px}
       .sec-sub{color:var(--muted);margin:0 0 16px;line-height:1.55}
@@ -148,9 +150,15 @@
         padding:14px 22px;border-radius:16px;border:0;cursor:pointer;text-decoration:none;
         font-family:"Sora",sans-serif;font-weight:700;font-size:1rem;color:#06121a;
         background:linear-gradient(92deg,#25d366,#3ddc97);box-shadow:0 6px 16px rgba(37,211,102,.25);
+        position:relative;overflow:hidden;
         transition:transform .18s ease,box-shadow .18s ease;
       }
       .btn:active{transform:scale(.97)}
+      .btn:not(.ghost)::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-180%) skewX(-14deg);animation:btnShine 5.6s ease-in-out infinite;pointer-events:none}
+      .cta-band .btn:not(.ghost)::after{animation-delay:1s}
+      .plan .btn:not(.ghost)::after{animation-delay:2s}
+      .calc .btn:not(.ghost)::after{animation-delay:2.8s}
+      @keyframes btnShine{0%,68%{transform:translateX(-180%) skewX(-14deg)}86%,100%{transform:translateX(430%) skewX(-14deg)}}
       .btn svg{width:22px;height:22px}
       .btn.ghost{background:rgba(20,23,53,.9);color:var(--txt);border:1px solid var(--line);box-shadow:none}
       .btn.grad{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,.25)}
@@ -170,8 +178,12 @@
         background:linear-gradient(180deg,var(--card2),var(--card));
         border:1px solid var(--line);border-radius:var(--radius);padding:20px;
         display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+        transform:perspective(720px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
+        transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .25s ease,box-shadow .3s ease;
       }
       .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85}
+      .card::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(125,211,252,.13),transparent 65%);opacity:var(--glow,0);transition:opacity .3s ease;pointer-events:none}
+      .card.fx{border-color:rgba(96,165,250,.45);box-shadow:0 18px 38px rgba(2,12,32,.42);--lift:-3px}
       .card .ico{
         width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;
         background:rgba(56,225,255,.1);border:1px solid var(--line);
@@ -250,7 +262,7 @@
       .ring{width:104px;height:104px;margin:2px auto 10px;position:relative}
       .ring svg{transform:rotate(-90deg)}
       .ring .track{stroke:rgba(148,163,255,.15)}
-      .ring .prog{stroke:url(#ringGrad);stroke-linecap:round}
+      .ring .prog{stroke:url(#ringGrad);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)}
       .ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:"Sora",sans-serif;font-size:1.45rem;font-weight:800}
       .stat h3{font-family:"Sora",sans-serif;font-size:.98rem;margin:0 0 4px}
       .stat p{color:var(--muted);font-size:.86rem;margin:0;line-height:1.5}
@@ -262,7 +274,7 @@
       .bar-head h3{font-family:"Sora",sans-serif;font-size:1rem;margin:0}
       .bar-head b{font-family:"Sora",sans-serif;font-size:1.25rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
       .bar{height:14px;border-radius:999px;background:rgba(148,163,255,.14);overflow:hidden}
-      .bar i{display:block;height:100%;border-radius:999px;background:var(--grad)}
+      .bar i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width .9s cubic-bezier(.22,1,.36,1)}
       .bar-card p{color:var(--muted);font-size:.9rem;margin:10px 0 0;line-height:1.55}
 
       /* ---------- Pacotes ---------- */
@@ -325,6 +337,44 @@
 
       footer{padding:30px 0 8px;text-align:center;color:var(--muted);font-size:.9rem;line-height:1.6}
       footer b{color:var(--txt);font-family:"Sora",sans-serif}
+
+      /* ---------- Como funciona ---------- */
+      .steps{display:grid;grid-template-columns:1fr;gap:14px}
+      @media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+      .step{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative}
+      .step-num{position:absolute;top:12px;right:16px;font-family:"Sora",sans-serif;font-weight:800;font-size:1.7rem;color:rgba(125,211,252,.32)}
+      .step-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:rgba(56,189,248,.1);border:1px solid var(--line);margin-bottom:12px;animation:floaty 5s ease-in-out infinite alternate}
+      .step:nth-child(2) .step-ico{animation-delay:.9s}
+      .step:nth-child(3) .step-ico{animation-delay:1.8s}
+      .step-ico svg{width:27px;height:27px}
+      .step h3{font-family:"Sora",sans-serif;font-size:1.05rem;margin:0 0 6px}
+      .step p{color:var(--muted);margin:0;line-height:1.55;font-size:.94rem}
+      @keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+      .steps-cta{margin-top:18px;text-align:center}
+
+      /* ---------- Por que ter um site ---------- */
+      .why{display:grid;grid-template-columns:1fr;gap:14px}
+      @media(min-width:640px){.why{grid-template-columns:1fr 1fr}}
+      @media(min-width:1024px){.why{grid-template-columns:repeat(4,1fr)}}
+      .why-card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+      .why-card .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(56,189,248,.1);border:1px solid var(--line);margin-bottom:11px;animation:floaty 6s ease-in-out infinite alternate}
+      .why-card:nth-child(2) .ico{animation-delay:.7s}
+      .why-card:nth-child(3) .ico{animation-delay:1.4s}
+      .why-card:nth-child(4) .ico{animation-delay:2.1s}
+      .why-card .ico svg{width:25px;height:25px}
+      .why-card h3{font-family:"Sora",sans-serif;font-size:1rem;margin:0 0 5px}
+      .why-card p{color:var(--muted);margin:0;line-height:1.55;font-size:.92rem}
+
+      /* ---------- Perguntas frequentes ---------- */
+      .faq{display:grid;gap:10px}
+      .faq-item{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+      .faq-h{margin:0}
+      .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:var(--txt);font-family:"Sora",sans-serif;font-weight:700;font-size:1rem;text-align:left;padding:16px 18px;cursor:pointer;min-height:52px}
+      .faq-q svg{width:20px;height:20px;flex:none;color:var(--cyan);transition:transform .25s ease}
+      .faq-item.open .faq-q svg{transform:rotate(180deg)}
+      .faq-q:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+      .faq-a p{margin:0;padding:2px 18px 17px;color:var(--muted);line-height:1.55;font-size:.95rem}
+      .faq-a.faq-js{overflow:hidden;transition:height .3s ease}
 
       /* ---------- Barra inferior (celular) ---------- */
       .bottombar{
@@ -390,8 +440,8 @@
         nav.tabs{margin-top:32px}
         main{padding-top:20px}
         .grid{gap:20px}
-        .card{padding:24px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
-        .card:hover{transform:translateY(-3px);border-color:rgba(96,165,250,.42);box-shadow:0 16px 36px rgba(2,12,32,.35)}
+        .card{padding:24px}
+        .card:hover{--lift:-3px;border-color:rgba(96,165,250,.42);box-shadow:0 16px 36px rgba(2,12,32,.35)}
         .tab:hover{color:#fff;border-color:rgba(96,165,250,.45)}
         .btn:hover{transform:translateY(-1px)}
         .mini:hover{border-color:rgba(96,165,250,.45);background:rgba(56,189,248,.08)}
@@ -542,6 +592,89 @@
             </article>
           </div>
 
+          <h2 class="sec-title">Como funciona</h2>
+          <p class="sec-sub">Do primeiro oi até o site no ar, em três passos — sem burocracia e sem letra miúda.</p>
+          <div class="steps">
+            <article class="step">
+              <span class="step-num" aria-hidden="true">1</span>
+              <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+              <h3>Você chama no WhatsApp</h3>
+              <p>Conta o que o seu negócio precisa. Eu mostro os projetos, os pacotes e os valores, sem compromisso.</p>
+            </article>
+            <article class="step">
+              <span class="step-num" aria-hidden="true">2</span>
+              <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg></div>
+              <h3>Metade na entrada</h3>
+              <p>Você paga 50% no Pix pra eu começar o seu site. É a garantia de que o projeto saiu do papel.</p>
+            </article>
+            <article class="step">
+              <span class="step-num" aria-hidden="true">3</span>
+              <div class="step-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
+              <h3>Site no ar, aí paga o resto</h3>
+              <p>Você recebe o site pronto e funcionando, confere tudo e só então paga a outra metade.</p>
+            </article>
+          </div>
+          <div class="steps-cta">
+            <a class="btn" href="https://wa.me/5548992153109?text=Oi%2C%20Henrique!%20Quero%20um%20site%20pro%20meu%20neg%C3%B3cio." target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41"/></svg>
+              Começar pelo WhatsApp
+            </a>
+          </div>
+
+          <h2 class="sec-title">Por que ter um site?</h2>
+          <p class="sec-sub">Rede social ajuda, mas o site é a sua loja aberta na internet — com endereço próprio e do seu jeito.</p>
+          <div class="why">
+            <article class="why-card">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+              <h3>Aparece no Google</h3>
+              <p>Quando alguém pesquisa pelo seu serviço na região, é o seu site que aparece — não só o do concorrente.</p>
+            </article>
+            <article class="why-card">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <h3>Vende 24 horas</h3>
+              <p>Seu site atende e recebe pedidos mesmo com a loja fechada: de madrugada, no domingo e no feriado.</p>
+            </article>
+            <article class="why-card">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+              <h3>Direto no seu WhatsApp</h3>
+              <p>Todo botão cai na sua conversa. O cliente não precisa baixar aplicativo nem criar conta pra falar com você.</p>
+            </article>
+            <article class="why-card">
+              <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#3ddc97" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <h3>Passa confiança</h3>
+              <p>Loja com site próprio passa mais credibilidade que só rede social — e cliente confiante compra mais fácil.</p>
+            </article>
+          </div>
+
+          <h2 class="sec-title">Perguntas frequentes</h2>
+          <p class="sec-sub">Toque numa pergunta pra ver a resposta.</p>
+          <div class="faq">
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">Quanto custa?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>Os pacotes de criação começam em R$ 490, mais a mensalidade. Na promoção de fim de ano, até 02/01, a criação sai a partir de R$ 290.</p></div>
+            </div>
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">Como pago?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>Metade na entrada e metade só na entrega, tudo no Pix. A mensalidade é cobrada uma vez por mês.</p></div>
+            </div>
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">O que a mensalidade cobre?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>Hospedagem do site no ar, manutenção e suporte. Você não precisa se preocupar com a parte técnica.</p></div>
+            </div>
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">E se eu quiser mudar algo no site?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>É só chamar no WhatsApp que a gente ajusta pra você.</p></div>
+            </div>
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">Preciso já ter logo e textos prontos?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>Não precisa. A gente monta tudo junto com você, do seu jeito.</p></div>
+            </div>
+            <div class="faq-item">
+              <h3 class="faq-h"><button class="faq-q" type="button" aria-expanded="true">Qual é o prazo?<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h3>
+              <div class="faq-a"><p>Depende do tamanho do projeto. A gente combina o prazo certinho no WhatsApp antes de começar.</p></div>
+            </div>
+          </div>
+
           <div class="cta-band" style="margin-top:22px">
             <h2>Seu negócio pode ser o próximo</h2>
             <p>Veja na página de Porcentagens como funciona o pagamento: metade na entrada, metade só na entrega.</p>
@@ -562,7 +695,7 @@
                   <circle class="track" cx="52" cy="52" r="45" fill="none" stroke-width="9"/>
                   <circle class="prog" cx="52" cy="52" r="45" fill="none" stroke-width="9" stroke-dasharray="282.7" stroke-dashoffset="0"/>
                 </svg>
-                <b>100%</b>
+                <b data-count="100" data-suffix="%">100%</b>
               </div>
               <h3>Adaptado pro celular</h3>
               <p>Todo site nasce pensando na tela do celular, que é onde seu cliente está.</p>
@@ -573,7 +706,7 @@
                   <circle class="track" cx="52" cy="52" r="45" fill="none" stroke-width="9"/>
                   <circle class="prog" cx="52" cy="52" r="45" fill="none" stroke-width="9" stroke-dasharray="282.7" stroke-dashoffset="0"/>
                 </svg>
-                <b>100%</b>
+                <b data-count="100" data-suffix="%">100%</b>
               </div>
               <h3>Páginas separadas</h3>
               <p>Nada de página única bagunçada: cada assunto no seu lugar, fácil de achar.</p>
@@ -584,7 +717,7 @@
                   <circle class="track" cx="52" cy="52" r="45" fill="none" stroke-width="9"/>
                   <circle class="prog" cx="52" cy="52" r="45" fill="none" stroke-width="9" stroke-dasharray="282.7" stroke-dashoffset="141.35"/>
                 </svg>
-                <b>50%</b>
+                <b data-count="50" data-suffix="%">50%</b>
               </div>
               <h3>De entrada</h3>
               <p>Você paga metade pra começar o projeto. Simples e sem letra miúda.</p>
@@ -595,7 +728,7 @@
                   <circle class="track" cx="52" cy="52" r="45" fill="none" stroke-width="9"/>
                   <circle class="prog" cx="52" cy="52" r="45" fill="none" stroke-width="9" stroke-dasharray="282.7" stroke-dashoffset="141.35"/>
                 </svg>
-                <b>50%</b>
+                <b data-count="50" data-suffix="%">50%</b>
               </div>
               <h3>Só na entrega</h3>
               <p>A outra metade você só paga quando o site estiver pronto e no ar.</p>
@@ -718,9 +851,9 @@
             <h3>Rumo aos primeiros clientes recorrentes</h3>
             <p>A RR Dev trabalha com meta clara: montar uma base de clientes ativos com mensalidade, pra crescer junto com os negócios da região.</p>
             <div class="nums">
-              <div class="num"><b>10</b><span>clientes ativos<br>na meta</span></div>
-              <div class="num"><b>90</b><span>dias de<br>prazo da meta</span></div>
-              <div class="num"><b>R$ 1.500</b><span>por mês de<br>recorrência</span></div>
+              <div class="num"><b data-count="10">10</b><span>clientes ativos<br>na meta</span></div>
+              <div class="num"><b data-count="90">90</b><span>dias de<br>prazo da meta</span></div>
+              <div class="num"><b data-count="1500" data-prefix="R$ ">R$ 1.500</b><span>por mês de<br>recorrência</span></div>
             </div>
           </div>
 
@@ -799,11 +932,19 @@
         function currentPage(){
           return (location.hash || '').indexOf('porcentagens') !== -1 ? 'porcentagens' : 'links';
         }
-        function showPage(name){
+        function showPage(name, initial){
           Object.keys(pages).forEach(function(k){ pages[k].classList.toggle('on', k === name); });
           tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-page') === name); });
           navs.forEach(function(n){ n.classList.toggle('active', n.getAttribute('data-page') === name); });
           window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          if (!initial && !reduced){
+            var sec = pages[name];
+            sec.classList.remove('enter');
+            void sec.offsetWidth;
+            sec.classList.add('enter');
+            setTimeout(function(){ sec.classList.remove('enter'); }, 300);
+          }
+          if (name === 'porcentagens') animateNumbers();
         }
         tabs.concat(navs).forEach(function(el){
           el.addEventListener('click', function(e){
@@ -1008,7 +1149,130 @@
         modal.addEventListener('click', function(e){ if (e.target === modal) closeProject(); });
         document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.hidden) closeProject(); });
 
-        showPage(currentPage());
+        /* ---------- Brilho que segue o dedo/mouse + inclinação leve dos cards ----------
+           Enfeite puro: só mexe em variáveis CSS (transform/opacity) do card tocado.
+           Nada esconde conteúdo; ao soltar/sair, tudo volta ao normal. */
+        if (!reduced && window.PointerEvent){
+          document.querySelectorAll('.card').forEach(function(card){
+            var raf = 0, lastEvt = null;
+            function apply(){
+              raf = 0;
+              if (!lastEvt) return;
+              var r = card.getBoundingClientRect();
+              if (!r.width || !r.height) return;
+              var x = (lastEvt.clientX - r.left) / r.width;
+              var y = (lastEvt.clientY - r.top) / r.height;
+              x = Math.max(0, Math.min(1, x));
+              y = Math.max(0, Math.min(1, y));
+              card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+              card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+              card.style.setProperty('--ry', ((x - .5) * 8).toFixed(2) + 'deg');
+              card.style.setProperty('--rx', ((.5 - y) * 8).toFixed(2) + 'deg');
+            }
+            card.addEventListener('pointermove', function(e){
+              lastEvt = e;
+              if (!raf) raf = requestAnimationFrame(apply);
+            });
+            card.addEventListener('pointerenter', function(){
+              card.style.setProperty('--glow', '1');
+              card.classList.add('fx');
+            });
+            function reset(){
+              card.style.setProperty('--glow', '0');
+              card.style.setProperty('--rx', '0deg');
+              card.style.setProperty('--ry', '0deg');
+              card.classList.remove('fx');
+            }
+            card.addEventListener('pointerleave', reset);
+            card.addEventListener('pointercancel', reset);
+            card.addEventListener('pointerup', function(e){ if (e.pointerType !== 'mouse') reset(); });
+          });
+        }
+
+        /* ---------- Contagem decorativa da página de Porcentagens ----------
+           O valor FINAL já está escrito no HTML. Se este script rodar, ele só
+           conta de um valor próximo até o final e termina sempre no exato;
+           anéis e barras partem de perto do fim e terminam no estado do HTML.
+           Se o script falhar, os números finais permanecem como estão. */
+        var numRaf = 0;
+        function animateNumbers(){
+          if (reduced) return;
+          var counters = [];
+          document.querySelectorAll('[data-count]').forEach(function(el){
+            counters.push({ el: el, fin: parseFloat(el.getAttribute('data-count')), pre: el.getAttribute('data-prefix') || '', suf: el.getAttribute('data-suffix') || '' });
+          });
+          var rings = Array.prototype.slice.call(document.querySelectorAll('.ring .prog'));
+          rings.forEach(function(c){
+            if (!c.hasAttribute('data-fin')) c.setAttribute('data-fin', c.getAttribute('stroke-dashoffset'));
+            c.style.transition = 'none';
+            c.setAttribute('stroke-dashoffset', String(parseFloat(c.getAttribute('data-fin')) + 26));
+          });
+          var bars = Array.prototype.slice.call(document.querySelectorAll('.bar i'));
+          bars.forEach(function(b){
+            if (!b.hasAttribute('data-fin')) b.setAttribute('data-fin', b.style.width);
+            b.style.transition = 'none';
+            b.style.width = (parseFloat(b.getAttribute('data-fin')) * .8) + '%';
+          });
+          void document.body.offsetWidth;
+          rings.forEach(function(c){ c.style.transition = ''; c.setAttribute('stroke-dashoffset', c.getAttribute('data-fin')); });
+          bars.forEach(function(b){ b.style.transition = ''; b.style.width = b.getAttribute('data-fin'); });
+          if (numRaf) cancelAnimationFrame(numRaf);
+          var t0 = null, dur = 900;
+          function frame(ts){
+            if (!t0) t0 = ts;
+            var p = Math.min(1, (ts - t0) / dur);
+            var e = 1 - Math.pow(1 - p, 3);
+            counters.forEach(function(c){
+              var v = p >= 1 ? c.fin : Math.round(c.fin * (.55 + .45 * e));
+              c.el.textContent = c.pre + v.toLocaleString('pt-BR') + c.suf;
+            });
+            if (p < 1) numRaf = requestAnimationFrame(frame);
+            else numRaf = 0;
+          }
+          numRaf = requestAnimationFrame(frame);
+        }
+
+        /* ---------- Perguntas frequentes (acordeão) ----------
+           As respostas já estão completas e visíveis no HTML; o script só
+           recolhe os painéis e anima a altura no abrir/fechar. Sem script,
+           todas as respostas continuam aparecendo. */
+        function openFaq(item){
+          var panel = item.querySelector('.faq-a');
+          item.classList.add('open');
+          item.querySelector('.faq-q').setAttribute('aria-expanded', 'true');
+          var h = panel.scrollHeight;
+          panel.style.height = h ? h + 'px' : 'auto';
+        }
+        function closeFaq(item){
+          var panel = item.querySelector('.faq-a');
+          item.classList.remove('open');
+          item.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+          panel.style.height = panel.scrollHeight + 'px';
+          void panel.offsetWidth;
+          panel.style.height = '0px';
+        }
+        document.querySelectorAll('.faq-item').forEach(function(item, idx){
+          var btn = item.querySelector('.faq-q');
+          var panel = item.querySelector('.faq-a');
+          if (!btn || !panel) return;
+          panel.classList.add('faq-js');
+          panel.style.height = '0px';
+          btn.setAttribute('aria-expanded', 'false');
+          panel.addEventListener('transitionend', function(){
+            if (item.classList.contains('open')) panel.style.height = 'auto';
+          });
+          btn.addEventListener('click', function(){
+            var isOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item.open').forEach(function(other){
+              if (other !== item) closeFaq(other);
+            });
+            if (isOpen) closeFaq(item);
+            else openFaq(item);
+          });
+          if (idx === 0) openFaq(item);
+        });
+
+        showPage(currentPage(), true);
       })();
     </script>
   </body>
