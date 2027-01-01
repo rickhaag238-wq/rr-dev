@@ -50,7 +50,7 @@
          animadas em tela cheia, sem blur e sem backdrop-filter.
          O único movimento é um piscar de opacidade bem lento nas
          duas camadas de estrelas (barato de desenhar). */
-      .bg-fx{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
+      .bg-fx{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:
         radial-gradient(1100px 600px at 85% -10%, rgba(37,99,235,.24), transparent 60%),
         radial-gradient(900px 550px at -10% 30%, rgba(56,189,248,.16), transparent 60%),
         radial-gradient(800px 500px at 110% 75%, rgba(96,165,250,.12), transparent 60%),
@@ -96,7 +96,8 @@
       h1.mega{
         font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;font-style:italic;line-height:1.08;
         font-size:clamp(3rem,13vw,5.6rem);margin:16px 0 4px;letter-spacing:0;
-        overflow:visible;padding:.08em .22em .1em .12em;cursor:pointer;-webkit-tap-highlight-color:transparent;
+        overflow:visible;padding:.08em .22em .1em .12em;cursor:default;-webkit-tap-highlight-color:transparent;
+        transition:transform .55s cubic-bezier(.22,1,.36,1);
       }
       h1.mega .grad{display:inline-block;overflow:visible;padding-right:.08em;white-space:nowrap}
       h1.mega .ltr{
@@ -106,17 +107,19 @@
         -webkit-background-clip:text;background-clip:text;color:transparent;
         animation:shineMove 18s linear infinite;
         animation-delay:var(--d,0s);
-        transition:transform .24s cubic-bezier(.22,1,.36,1),filter .24s ease;
-        will-change:transform;
+        transition:filter .5s ease;
+        pointer-events:none;
       }
-      h1.mega .ltr.is-main{transform:translateY(-6px) scale(1.08);filter:brightness(1.45) saturate(1.15)}
-      h1.mega .ltr.is-near{transform:translateY(-3px) scale(1.04);filter:brightness(1.22)}
-      h1.mega .ltr.is-far{transform:translateY(-1px) scale(1.01);filter:brightness(1.08)}
-      h1.mega.waving .ltr{filter:brightness(1.12)}
-      h1.mega .gap{display:inline-block;width:.26em}
+      /* Nova animação do título: as letras NÃO se mexem — nada sobe, desce,
+         cresce ou quica. O degradê azul segue fluindo devagar; no hover/toque
+         as letras só ACENDEM em sequência (brilho, com o atraso de cada letra)
+         e o título inteiro cresce no máximo 1,5%, bem suave. Ao sair, apaga suave. */
+      h1.mega:hover,h1.mega.lit{transform:scale(1.015)}
+      h1.mega:hover .ltr,h1.mega.lit .ltr{filter:brightness(1.55) saturate(1.18);transition-delay:var(--d,0s)}
+      h1.mega .gap{display:inline-block;width:.26em;pointer-events:none}
       @keyframes shineMove{to{background-position:300% 0}}
       /* Títulos de seção: ondinha discreta letra a letra no hover/toque */
-      .sec-title .sec-ltr{display:inline-block;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+      .sec-title .sec-ltr{display:inline-block;transition:transform .22s cubic-bezier(.22,1,.36,1);pointer-events:none}
       .sec-title .sec-sp{display:inline-block;width:.28em}
       .sec-title.waving .sec-ltr{animation:secWave .5s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--wd,0s)}
       @keyframes secWave{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}}
@@ -195,8 +198,9 @@
         transform:perspective(720px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
         transition:transform .35s cubic-bezier(.22,1,.36,1),border-color .25s ease,box-shadow .3s ease;
       }
-      .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85}
+      .card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad);opacity:.85;pointer-events:none}
       .card::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(125,211,252,.13),transparent 65%);opacity:var(--glow,0);transition:opacity .3s ease;pointer-events:none}
+      .card>*{position:relative;z-index:1}
       .card.fx{border-color:rgba(96,165,250,.45);box-shadow:0 18px 38px rgba(2,12,32,.42);--lift:-3px}
       .card .ico{
         width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;
@@ -406,6 +410,16 @@
       .navbtn svg{width:21px;height:21px}
       .navbtn.active{color:#fff;background:rgba(37,99,235,.18);border-color:rgba(96,165,250,.42)}
       .navbtn.wa{color:#7bf0b2}
+
+      /* ---------- Cliques garantidos ----------
+         Nenhuma camada decorativa captura clique/toque: fundo, estrelas,
+         brilhos, selos e números decorativos têm pointer-events:none, e
+         todo elemento clicável fica com pointer-events:auto, acima das
+         camadas do card, com toque sem atraso (manipulation). */
+      .bg-fx,.stars,.plan .tag,.step-num,.ring b{pointer-events:none}
+      a,button,.tab,.navbtn,.mini,.faq-q,.seg button,.modal-close{pointer-events:auto;touch-action:manipulation}
+      a svg,button svg{pointer-events:none}
+      .modal-backdrop[hidden]{display:none !important}
 
       /* Sem animação de entrada em conteúdo: tudo nasce visível e
          estático no HTML, sem classe, JS ou observer no meio. */
@@ -1066,6 +1080,9 @@
           });
         });
         window.addEventListener('hashchange', function(){ showPage(currentPage()); });
+        /* Estado inicial aplicado já aqui: se qualquer enfeite mais abaixo
+           falhar, páginas, abas e botões continuam funcionando. */
+        showPage(currentPage(), true);
 
         /* ---------- Aba oculta: pausa as animações restantes ---------- */
         document.addEventListener('visibilitychange', function(){
@@ -1401,46 +1418,24 @@
           if (idx === 0) openFaq(item);
         });
 
-        /* ---------- Animação nas letras: título principal + títulos de seção ----------
-           Enfeite puro com transform/filter. As letras já nascem visíveis no HTML;
-           este código só adiciona classes no hover/toque/clique. Sem ele (ou com
-           reduced-motion), os títulos ficam normais e inteiros. */
-        if (!reduced){
+        /* ---------- Animação do título principal + títulos de seção ----------
+           Título "RR Dev": as letras NÃO se mexem (nada de sobe/desce/quique).
+           No hover ou no toque, o CSS só ACENDE as letras em sequência
+           (brilho, via classe .lit) e o título cresce 1,5% no máximo.
+           Este bloco é enfeite puro e roda dentro de try/catch: qualquer
+           erro aqui nunca pode travar os cliques do resto da página. */
+        if (!reduced){ try {
           var mega = document.querySelector('h1.mega');
-          var ltrs = mega ? Array.prototype.slice.call(mega.querySelectorAll('.ltr')) : [];
-          function clearWave(){
-            ltrs.forEach(function(l){ l.classList.remove('is-main','is-near','is-far'); });
-          }
-          function applyWave(idx){
-            clearWave();
-            ltrs.forEach(function(l, i){
-              var d = Math.abs(i - idx);
-              if (d === 0) l.classList.add('is-main');
-              else if (d === 1) l.classList.add('is-near');
-              else if (d === 2) l.classList.add('is-far');
-            });
-          }
-          ltrs.forEach(function(l, i){
-            l.addEventListener('pointerenter', function(){ applyWave(i); });
-            l.addEventListener('mouseenter', function(){ applyWave(i); });
-          });
           if (mega){
-            mega.addEventListener('pointerleave', clearWave);
-            mega.addEventListener('mouseleave', clearWave);
-            var megaWaving = false;
-            function megaWave(){
-              if (megaWaving) return;
-              megaWaving = true;
-              mega.classList.add('waving');
-              /* Onda da esquerda pra direita só com as classes de hover:
-                 não reinicia o degradê (shineMove segue fluindo normal). */
-              ltrs.forEach(function(_, i){
-                setTimeout(function(){ applyWave(i); }, i * 70);
-              });
-              setTimeout(function(){ clearWave(); mega.classList.remove('waving'); megaWaving = false; }, ltrs.length * 70 + 260);
-            }
-            mega.addEventListener('click', megaWave);
-            mega.addEventListener('touchstart', function(){ /* toque numa letra já dispara a ondinha via pointerenter; o clique dispara a onda completa */ }, { passive: true });
+            var litTimer = 0;
+            var lightTitle = function(){
+              mega.classList.add('lit');
+              if (litTimer) clearTimeout(litTimer);
+              litTimer = setTimeout(function(){ mega.classList.remove('lit'); }, 1500);
+            };
+            mega.addEventListener('mouseenter', lightTitle);
+            mega.addEventListener('click', lightTitle);
+            mega.addEventListener('touchstart', lightTitle, { passive: true });
           }
 
           /* Títulos de seção: divide em letras e dispara ondinha leve no hover/toque */
@@ -1482,7 +1477,7 @@
             title.addEventListener('touchstart', secWave, { passive: true });
             title.addEventListener('click', secWave);
           });
-        }
+        } catch(e){} }
 
         showPage(currentPage(), true);
       })();
