@@ -42,7 +42,8 @@
       }
       img,svg{max-width:100%}
       button,[role="button"],a.btn,a.tab,a.navbtn{min-height:44px}
-      ::selection{background:rgba(37,99,235,.5)}
+      ::selection{background:#2563eb;color:#fff}
+      ::-moz-selection{background:#2563eb;color:#fff}
 
       /* ---------- Fundo galáxia leve e estático ----------
          Degradê azul fixo + umas 25 estrelas no total, sem camadas
@@ -133,7 +134,7 @@
       .tab svg{width:20px;height:20px;flex:none}
       .tab:active{transform:scale(.97)}
       .tab.active{color:#fff;border-color:transparent;background:linear-gradient(var(--card2),var(--card2)) padding-box,var(--grad) border-box;border:1.5px solid transparent;box-shadow:0 6px 16px rgba(37,99,235,.25)}
-      .tab:focus-visible,.btn:focus-visible,.card a:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+      .tab:focus-visible,.btn:focus-visible,.mini:focus-visible,.navbtn:focus-visible,.seg button:focus-visible,.modal-close:focus-visible,.card a:focus-visible,.card button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(56,189,248,.55)}
 
       main{padding:14px 0 10px}
       section.page{display:none}
@@ -153,7 +154,7 @@
         position:relative;overflow:hidden;
         transition:transform .18s ease,box-shadow .18s ease;
       }
-      .btn:active{transform:scale(.97)}
+      .btn:active{transform:translateY(1px) scale(.98)}
       .btn:not(.ghost)::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-180%) skewX(-14deg);animation:btnShine 5.6s ease-in-out infinite;pointer-events:none}
       .cta-band .btn:not(.ghost)::after{animation-delay:1s}
       .plan .btn:not(.ghost)::after{animation-delay:2s}
@@ -372,7 +373,7 @@
       .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;color:var(--txt);font-family:"Sora",sans-serif;font-weight:700;font-size:1rem;text-align:left;padding:16px 18px;cursor:pointer;min-height:52px}
       .faq-q svg{width:20px;height:20px;flex:none;color:var(--cyan);transition:transform .25s ease}
       .faq-item.open .faq-q svg{transform:rotate(180deg)}
-      .faq-q:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+      .faq-q:focus-visible{outline:none;box-shadow:inset 0 0 0 3px rgba(56,189,248,.55)}
       .faq-a p{margin:0;padding:2px 18px 17px;color:var(--muted);line-height:1.55;font-size:.95rem}
       .faq-a.faq-js{overflow:hidden;transition:height .3s ease}
 
@@ -395,6 +396,87 @@
 
       /* Sem animação de entrada em conteúdo: tudo nasce visível e
          estático no HTML, sem classe, JS ou observer no meio. */
+
+      /* ---------- Hover, seleção e foco (mouse, toque e teclado) ----------
+         Só transform/opacity e sombras leves, tudo ≤300ms; nada esconde
+         conteúdo e toda animação termina no estado que já está no HTML. */
+      nav.tabs{position:relative}
+      .tab{position:relative}
+      .tab-ind{
+        position:absolute;left:0;bottom:-5px;height:3px;width:0;border-radius:3px;
+        background:var(--grad);box-shadow:0 0 10px rgba(56,189,248,.55);opacity:0;
+        transition:transform .3s cubic-bezier(.22,1,.36,1),width .3s cubic-bezier(.22,1,.36,1),opacity .2s ease;
+        pointer-events:none;
+      }
+      .tab::after,.navbtn::after{
+        content:"";position:absolute;left:20px;right:20px;bottom:7px;height:2px;border-radius:2px;
+        background:var(--grad);transform:scaleX(0);transform-origin:left center;
+        transition:transform .25s ease;pointer-events:none;
+      }
+      .navbtn{position:relative;transition:transform .18s ease,color .2s ease,background .2s ease,border-color .2s ease}
+      .navbtn::after{left:16px;right:16px;bottom:5px}
+      .navbtn:active{transform:scale(.97)}
+      .plan,.calc,.step,.why-card{transition:transform .22s ease,border-color .22s ease,box-shadow .25s ease}
+      .mini{transition:transform .18s ease,border-color .2s ease,background .2s ease,box-shadow .25s ease}
+      .modal-close{transition:transform .25s ease,background .2s ease,border-color .2s ease}
+      .modal-pages span{transition:border-color .2s ease,background .2s ease}
+      .card .ico{transition:transform .22s ease}
+      .card h3{transition:color .22s ease}
+      .card.fx .ico{transform:scale(1.08) rotate(-4deg)}
+      .card.fx h3{color:#fff}
+      .card.pulse{animation:cardPulse .3s ease}
+      @keyframes cardPulse{
+        0%{transform:perspective(720px) scale(1);box-shadow:0 0 0 0 rgba(56,189,248,0)}
+        40%{transform:perspective(720px) scale(1.02);box-shadow:0 0 0 3px rgba(56,189,248,.55)}
+        100%{transform:perspective(720px) scale(1);box-shadow:0 0 0 0 rgba(56,189,248,0)}
+      }
+
+      /* Calculadora: seleção com anel pulsante, selo e valores que assentam */
+      .seg button{position:relative;transition:border-color .15s ease,background .15s ease,transform .15s ease,opacity .2s ease,box-shadow .2s ease}
+      .seg:has(button.sel) button:not(.sel){opacity:.72}
+      .seg button.sel{animation:ringPulse .45s ease-out 1}
+      @keyframes ringPulse{
+        0%{box-shadow:0 0 0 1px var(--cyan) inset,0 0 0 0 rgba(56,189,248,.5)}
+        100%{box-shadow:0 0 0 1px var(--cyan) inset,0 0 0 12px rgba(56,189,248,0)}
+      }
+      .seg button span.sel-badge{
+        position:absolute;top:-11px;right:12px;display:inline-flex;align-items:center;gap:5px;
+        padding:4px 10px;border-radius:999px;background:var(--grad);color:#fff;white-space:nowrap;
+        font-family:"Sora",sans-serif;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+        opacity:0;transform:scale(.6);pointer-events:none;box-shadow:0 6px 14px rgba(37,99,235,.35);
+      }
+      .sel-badge svg{width:12px;height:12px;flex:none}
+      .seg button.sel .sel-badge{animation:badgePop .28s cubic-bezier(.22,1.4,.36,1) forwards}
+      @keyframes badgePop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+      .split.bump .val{animation:valBump .3s ease}
+      @keyframes valBump{0%{transform:translateY(7px);opacity:.35}100%{transform:translateY(0);opacity:1}}
+
+      /* FAQ aberto fica destacado */
+      .faq-item{transition:border-color .25s ease,box-shadow .25s ease}
+      .faq-item.open{border-color:rgba(96,165,250,.55);box-shadow:inset 0 0 0 220px rgba(56,189,248,.045)}
+
+      /* Hover de verdade: só onde tem mouse/trackpad, pra não grudar no toque */
+      @media (hover:hover) and (pointer:fine){
+        .tab:hover{color:#fff;border-color:rgba(96,165,250,.45)}
+        .tab:hover::after,.navbtn:hover::after{transform:scaleX(1)}
+        .navbtn:hover{color:#fff}
+        .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(37,211,102,.35)}
+        .btn.ghost:hover{box-shadow:0 12px 26px rgba(2,12,32,.45)}
+        .btn.grad:hover{box-shadow:0 12px 26px rgba(37,99,235,.42)}
+        .mini:hover{transform:translateY(-2px);border-color:rgba(96,165,250,.5);background:rgba(56,189,248,.09);box-shadow:0 8px 18px rgba(2,12,32,.3)}
+        .card:hover{--lift:-4px}
+        .card:hover .ico{transform:scale(1.08) rotate(-4deg)}
+        .card:hover h3{color:#fff}
+        .plan:hover{transform:translateY(-4px);border-color:rgba(96,165,250,.5);box-shadow:0 18px 38px rgba(2,12,32,.4)}
+        .plan.hot:hover{box-shadow:0 18px 40px rgba(37,99,235,.35)}
+        .calc:hover{border-color:rgba(96,165,250,.4);box-shadow:0 14px 30px rgba(2,12,32,.3)}
+        .seg button:hover{border-color:rgba(96,165,250,.55);transform:translateY(-1px)}
+        .faq-item:hover{border-color:rgba(96,165,250,.4)}
+        .step:hover,.why-card:hover{border-color:rgba(96,165,250,.42);box-shadow:inset 0 0 0 220px rgba(125,211,252,.05)}
+        .step:hover .step-ico,.why-card:hover .ico{background:rgba(56,189,248,.2)}
+        .modal-close:hover{transform:rotate(90deg);background:rgba(56,189,248,.14);border-color:rgba(96,165,250,.5)}
+        .modal-pages span:hover{border-color:rgba(96,165,250,.5);background:rgba(56,189,248,.1)}
+      }
 
       /* ---------- Ajustes responsivos: celular, iPhone, tablet e computador ---------- */
       /* Celulares bem estreitos (iPhone SE, Galaxy pequenos) */
@@ -441,7 +523,7 @@
         main{padding-top:20px}
         .grid{gap:20px}
         .card{padding:24px}
-        .card:hover{--lift:-3px;border-color:rgba(96,165,250,.42);box-shadow:0 16px 36px rgba(2,12,32,.35)}
+        .card:hover{--lift:-4px;border-color:rgba(96,165,250,.42);box-shadow:0 16px 36px rgba(2,12,32,.35)}
         .tab:hover{color:#fff;border-color:rgba(96,165,250,.45)}
         .btn:hover{transform:translateY(-1px)}
         .mini:hover{border-color:rgba(96,165,250,.45);background:rgba(56,189,248,.08)}
@@ -819,9 +901,9 @@
             <p class="calc-promo-label">Valor da promoção até 02/01</p>
             <div class="calc-grid">
               <div class="seg" role="group" aria-label="Escolha o pacote">
-                <button type="button" data-total="290" data-base="490" data-month="97" data-name="Essencial" class="sel"><b>Essencial</b><span>por R$ 290 (de R$ 490) + R$ 97/mês</span></button>
-                <button type="button" data-total="790" data-base="990" data-month="147" data-name="Completo"><b>Completo</b><span>por R$ 790 (de R$ 990) + R$ 147/mês</span></button>
-                <button type="button" data-total="1490" data-base="1690" data-month="197" data-name="Com Pedidos"><b>Com Pedidos</b><span>por R$ 1.490 (de R$ 1.690) + R$ 197/mês</span></button>
+                <button type="button" data-total="290" data-base="490" data-month="97" data-name="Essencial" class="sel"><b>Essencial</b><span class="sel-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Selecionado</span><span>por R$ 290 (de R$ 490) + R$ 97/mês</span></button>
+                <button type="button" data-total="790" data-base="990" data-month="147" data-name="Completo"><b>Completo</b><span class="sel-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Selecionado</span><span>por R$ 790 (de R$ 990) + R$ 147/mês</span></button>
+                <button type="button" data-total="1490" data-base="1690" data-month="197" data-name="Com Pedidos"><b>Com Pedidos</b><span class="sel-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Selecionado</span><span>por R$ 1.490 (de R$ 1.690) + R$ 197/mês</span></button>
               </div>
               <div>
                 <div class="split">
@@ -929,6 +1011,23 @@
         var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
         var navs = Array.prototype.slice.call(document.querySelectorAll('.navbtn[data-page]'));
 
+        /* Indicador deslizante das abas: barrinha que viaja de uma aba pra outra */
+        var tabInd = document.createElement('span');
+        tabInd.className = 'tab-ind';
+        tabInd.setAttribute('aria-hidden', 'true');
+        var tabsNav = document.querySelector('nav.tabs');
+        if (tabsNav) tabsNav.insertBefore(tabInd, tabsNav.firstChild);
+        function moveInd(name){
+          var t = null;
+          tabs.forEach(function(x){ if (x.getAttribute('data-page') === name) t = x; });
+          if (!t) return;
+          tabInd.style.width = t.offsetWidth + 'px';
+          tabInd.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+          tabInd.style.opacity = '1';
+        }
+        window.addEventListener('resize', function(){ moveInd(currentPage()); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ moveInd(currentPage()); });
+
         function currentPage(){
           return (location.hash || '').indexOf('porcentagens') !== -1 ? 'porcentagens' : 'links';
         }
@@ -936,6 +1035,7 @@
           Object.keys(pages).forEach(function(k){ pages[k].classList.toggle('on', k === name); });
           tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-page') === name); });
           navs.forEach(function(n){ n.classList.toggle('active', n.getAttribute('data-page') === name); });
+          moveInd(name);
           window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
           if (!initial && !reduced){
             var sec = pages[name];
@@ -966,6 +1066,7 @@
             cName = document.getElementById('calc-name'), cTotal = document.getElementById('calc-total'),
             cMonth = document.getElementById('calc-month'), cWa = document.getElementById('calc-wa'),
             cBase = document.getElementById('calc-base');
+        var splitEl = document.querySelector('.split');
         function pick(btn){
           segBtns.forEach(function(b){ b.classList.toggle('sel', b === btn); });
           var total = parseInt(btn.getAttribute('data-total'), 10);
@@ -977,6 +1078,11 @@
           cName.textContent = name; cTotal.textContent = fmt(total); cMonth.textContent = fmt(month);
           if (cBase) cBase.textContent = fmt(base);
           cWa.setAttribute('href', 'https://wa.me/5548992153109?text=' + encodeURIComponent('Oi, Henrique! Vi a calculadora e quero o pacote ' + name + ' por ' + fmt(total) + ' na promoção de fim de ano (+ ' + fmt(month) + '/mês).'));
+          if (splitEl && !reduced){
+            splitEl.classList.remove('bump');
+            void splitEl.offsetWidth;
+            splitEl.classList.add('bump');
+          }
         }
         segBtns.forEach(function(b){ b.addEventListener('click', function(){ pick(b); }); });
 
@@ -1142,7 +1248,17 @@
           if (lastTrigger) lastTrigger.focus();
         }
         document.querySelectorAll('[data-project]').forEach(function(btn){
-          btn.addEventListener('click', function(){ openProject(btn.getAttribute('data-project'), btn); });
+          btn.addEventListener('click', function(){
+            var card = btn.closest('.card');
+            if (reduced || !card){ openProject(btn.getAttribute('data-project'), btn); return; }
+            card.classList.remove('pulse');
+            void card.offsetWidth;
+            card.classList.add('pulse');
+            setTimeout(function(){
+              card.classList.remove('pulse');
+              openProject(btn.getAttribute('data-project'), btn);
+            }, 170);
+          });
         });
         document.getElementById('modal-x').addEventListener('click', closeProject);
         document.getElementById('modal-close-btn').addEventListener('click', closeProject);
