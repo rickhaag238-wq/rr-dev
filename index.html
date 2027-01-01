@@ -94,9 +94,11 @@
       .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.8s ease-in-out infinite}
       @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.7}}
       h1.mega{
-        font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;font-style:italic;line-height:1.02;
+        font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;font-style:italic;line-height:1.08;
         font-size:clamp(3rem,13vw,5.6rem);margin:16px 0 4px;letter-spacing:0;
+        overflow:visible;padding:.08em .22em .1em .12em;cursor:pointer;-webkit-tap-highlight-color:transparent;
       }
+      h1.mega .grad{display:inline-block;overflow:visible;padding-right:.08em;white-space:nowrap}
       h1.mega .ltr{
         display:inline-block;
         background:linear-gradient(90deg,#e0f2fe 0%,#7dd3fc 18%,#38bdf8 36%,#2563eb 54%,#1d4ed8 68%,#60a5fa 84%,#bae6fd 100%,#7dd3fc 118%);
@@ -104,9 +106,20 @@
         -webkit-background-clip:text;background-clip:text;color:transparent;
         animation:shineMove 18s linear infinite;
         animation-delay:var(--d,0s);
+        transition:transform .24s cubic-bezier(.22,1,.36,1),filter .24s ease;
+        will-change:transform;
       }
+      h1.mega .ltr.is-main{transform:translateY(-6px) scale(1.08);filter:brightness(1.45) saturate(1.15)}
+      h1.mega .ltr.is-near{transform:translateY(-3px) scale(1.04);filter:brightness(1.22)}
+      h1.mega .ltr.is-far{transform:translateY(-1px) scale(1.01);filter:brightness(1.08)}
+      h1.mega.waving .ltr{filter:brightness(1.12)}
       h1.mega .gap{display:inline-block;width:.26em}
       @keyframes shineMove{to{background-position:300% 0}}
+      /* Títulos de seção: ondinha discreta letra a letra no hover/toque */
+      .sec-title .sec-ltr{display:inline-block;transition:transform .22s cubic-bezier(.22,1,.36,1)}
+      .sec-title .sec-sp{display:inline-block;width:.28em}
+      .sec-title.waving .sec-ltr{animation:secWave .5s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--wd,0s)}
+      @keyframes secWave{0%,100%{transform:translateY(0)}35%{transform:translateY(-3px)}}
       .sub{font-family:"Sora",sans-serif;font-weight:700;font-size:clamp(1.05rem,4.4vw,1.5rem);color:var(--txt);margin:6px 0 0}
       .sub span{color:var(--cyan)}
       .tagline{color:var(--muted);max-width:560px;margin:10px auto 0;font-size:1rem;line-height:1.55}
@@ -1387,6 +1400,89 @@
           });
           if (idx === 0) openFaq(item);
         });
+
+        /* ---------- Animação nas letras: título principal + títulos de seção ----------
+           Enfeite puro com transform/filter. As letras já nascem visíveis no HTML;
+           este código só adiciona classes no hover/toque/clique. Sem ele (ou com
+           reduced-motion), os títulos ficam normais e inteiros. */
+        if (!reduced){
+          var mega = document.querySelector('h1.mega');
+          var ltrs = mega ? Array.prototype.slice.call(mega.querySelectorAll('.ltr')) : [];
+          function clearWave(){
+            ltrs.forEach(function(l){ l.classList.remove('is-main','is-near','is-far'); });
+          }
+          function applyWave(idx){
+            clearWave();
+            ltrs.forEach(function(l, i){
+              var d = Math.abs(i - idx);
+              if (d === 0) l.classList.add('is-main');
+              else if (d === 1) l.classList.add('is-near');
+              else if (d === 2) l.classList.add('is-far');
+            });
+          }
+          ltrs.forEach(function(l, i){
+            l.addEventListener('pointerenter', function(){ applyWave(i); });
+            l.addEventListener('mouseenter', function(){ applyWave(i); });
+          });
+          if (mega){
+            mega.addEventListener('pointerleave', clearWave);
+            mega.addEventListener('mouseleave', clearWave);
+            var megaWaving = false;
+            function megaWave(){
+              if (megaWaving) return;
+              megaWaving = true;
+              mega.classList.add('waving');
+              /* Onda da esquerda pra direita só com as classes de hover:
+                 não reinicia o degradê (shineMove segue fluindo normal). */
+              ltrs.forEach(function(_, i){
+                setTimeout(function(){ applyWave(i); }, i * 70);
+              });
+              setTimeout(function(){ clearWave(); mega.classList.remove('waving'); megaWaving = false; }, ltrs.length * 70 + 260);
+            }
+            mega.addEventListener('click', megaWave);
+            mega.addEventListener('touchstart', function(){ /* toque numa letra já dispara a ondinha via pointerenter; o clique dispara a onda completa */ }, { passive: true });
+          }
+
+          /* Títulos de seção: divide em letras e dispara ondinha leve no hover/toque */
+          document.querySelectorAll('.sec-title').forEach(function(title){
+            var text = title.textContent;
+            if (!text || !text.trim()) return;
+            title.setAttribute('aria-label', text.trim());
+            title.textContent = '';
+            var wrap = document.createElement('span');
+            wrap.setAttribute('aria-hidden', 'true');
+            var li = 0;
+            text.split('').forEach(function(ch){
+              if (ch === ' '){
+                var sp = document.createElement('span');
+                sp.className = 'sec-sp';
+                sp.textContent = '\u00A0';
+                wrap.appendChild(sp);
+              } else {
+                var s = document.createElement('span');
+                s.className = 'sec-ltr';
+                s.style.setProperty('--wd', (li * 26) + 'ms');
+                s.textContent = ch;
+                wrap.appendChild(s);
+                li++;
+              }
+            });
+            title.appendChild(wrap);
+            var secWaving = false;
+            function secWave(){
+              if (secWaving) return;
+              secWaving = true;
+              title.classList.remove('waving');
+              void title.offsetWidth;
+              title.classList.add('waving');
+              setTimeout(function(){ title.classList.remove('waving'); secWaving = false; }, li * 26 + 540);
+            }
+            title.addEventListener('mouseenter', secWave);
+            title.addEventListener('pointerenter', secWave);
+            title.addEventListener('touchstart', secWave, { passive: true });
+            title.addEventListener('click', secWave);
+          });
+        }
 
         showPage(currentPage(), true);
       })();
